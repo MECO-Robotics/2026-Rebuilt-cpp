@@ -8,7 +8,7 @@
 
 The reusable physics model is documented in [MecoSimulation](https://github.com/MECO-Robotics/MecoSimulation-cpp/blob/wpilib-2026/docs/jolt-simulation.md).
 
-The desktop simulator builds a simplified REBUILT field around the robot. Shared 2026 field dimensions, collision bodies, and the configurable FUEL particle model come from MecoSimulation's [`Field2026.h`](https://github.com/MECO-Robotics/MecoSimulation-cpp/blob/wpilib-2026/adapters/wpilib-2026/include/meco/sim/Field2026.h) and [`FuelModel.h`](https://github.com/MECO-Robotics/MecoSimulation-cpp/blob/wpilib-2026/adapters/wpilib-2026/include/meco/sim/FuelModel.h). This repository supplies the robot's hopper, intake, shooter, and bumper configuration, mechanism inputs, match-state scoring eligibility, and model telemetry. The drive adapter owns the physics world.
+The desktop simulator builds a simplified REBUILT field around the robot. Shared 2026 field dimensions, collision bodies, ramp grade and boundaries, and the configurable FUEL particle model come from MecoSimulation's [`Field2026.h`](https://github.com/MECO-Robotics/MecoSimulation-cpp/blob/wpilib-2026/adapters/wpilib-2026/include/meco/sim/Field2026.h) and [`FuelModel.h`](https://github.com/MECO-Robotics/MecoSimulation-cpp/blob/wpilib-2026/adapters/wpilib-2026/include/meco/sim/FuelModel.h). This repository supplies the robot's hopper, intake, shooter, and bumper configuration, mechanism inputs, match-state scoring eligibility, spawn and clearance policy, and model telemetry. The drive adapter owns the physics world.
 
 ![Simulation physics, sensors, and fuel data flow](visuals/simulation-data-flow.png)
 
@@ -40,7 +40,7 @@ The fuel model and shooting trajectory checks use different dimensions: the simu
 
 - [Scene setup and pose resets](../src/main/cpp/season/simulation/RobotSimulationRuntime.cpp)
 - [Shared REBUILT field and FUEL model APIs](https://github.com/MECO-Robotics/MecoSimulation-cpp/tree/wpilib-2026/adapters/wpilib-2026/include/meco/sim)
-- [Season FUEL configuration and simulation adapter](../src/main/cpp/season/simulation/FuelSimulation.cpp), [model settings](../src/main/include/season/simulation/SimulationConfig.h), and [field behavior helpers](../src/main/cpp/season/simulation/SimulationField.cpp)
+- [Season FUEL configuration and simulation adapter](../src/main/cpp/season/simulation/FuelSimulation.cpp), [model settings](../src/main/include/season/simulation/SimulationConfig.h), and [spawn and clearance policy](../src/main/cpp/season/simulation/SimulationField.cpp)
 
 ## Troubleshooting
 

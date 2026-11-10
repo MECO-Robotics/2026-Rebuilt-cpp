@@ -2,36 +2,11 @@
 #ifndef __FRC_ROBORIO__
 #include "season/simulation/Simulation.h"
 #include "base/sim/FootprintClearance.h"
-#include "base/sim/ColliderTerrain.h"
-#include <algorithm>
 #include <cmath>
 #include <numbers>
 
 namespace season::simulation
 {
-  namespace
-  {
-    const std::vector<base::sim::PitchedPlateTerrain> &Ramps()
-    {
-      static const auto ramps = base::sim::PitchedPlateTerrains(meco::sim::field2026::FieldColliders());
-      return ramps;
-    }
-  } // namespace
-  std::vector<double> RampBoundaries(base::FootprintPose a, base::FootprintPose b)
-  {
-    return base::sim::TerrainBoundaries(Ramps(), a.x, a.y, b.x, b.y);
-  }
-  base::FootprintTerrainSegment RampTerrain(base::FootprintPose a, base::FootprintPose b)
-  {
-    return {base::sim::TerrainGrade(Ramps(), a.x, a.y, b.x, b.y), 0};
-  }
-  std::vector<base::FieldRectangle> RampObstacles()
-  {
-    std::vector<base::FieldRectangle> boxes;
-    for (const auto &ramp : Ramps())
-      boxes.push_back({ramp.minX - runtimeconfig::kRampClearancePaddingMetres, ramp.minY - runtimeconfig::kRampClearancePaddingMetres, ramp.maxX + runtimeconfig::kRampClearancePaddingMetres, ramp.maxY + runtimeconfig::kRampClearancePaddingMetres});
-    return boxes;
-  }
   // Mirror the clear trench-lane spawn for red.
   frc::Pose2d DefaultSpawn(bool red)
   {
