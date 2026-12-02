@@ -80,8 +80,8 @@ std::optional<frc2::CommandPtr> AutoDriveSimulation::NavigationCommand(
     config.follow.usePoseRateForSettling = true;
     if (frc::SmartDashboard::GetBoolean("AutoDrive/UseFootprintProfileSim", false))
     {
-      config.follow.terrain = simulation::RampTerrain;
-      config.follow.terrainBoundaries = simulation::RampBoundaries;
+      config.follow.terrain = meco::sim::field2026::RampTerrain;
+      config.follow.terrainBoundaries = meco::sim::field2026::RampBoundaries;
       config.follow.angularStopTolerance = autodriveconfig::kAngularStopTolerance;
       config.follow.translationStallTimeout = autodriveconfig::kTranslationStallTimeoutSeconds;
       config.follow.translationStallRequest = autodriveconfig::kTranslationStallRequest;
@@ -99,8 +99,9 @@ std::optional<frc2::CommandPtr> AutoDriveSimulation::NavigationCommand(
           boxes.push_back({rectangle.minX, rectangle.minY, rectangle.maxX, rectangle.maxY});
       if (fieldColliders && avoidBumps)
       {
-        const auto ramps = simulation::RampObstacles();
-        boxes.insert(boxes.end(), ramps.begin(), ramps.end());
+        for (const auto& ramp : meco::sim::field2026::RampObstacles(
+                 runtimeconfig::kRampClearancePaddingMetres))
+          boxes.push_back({ramp.minX, ramp.minY, ramp.maxX, ramp.maxY});
       }
       // Desktop HAL/NT tests can inject one perceived obstacle. It is
       // not a simulated rigid body or a hardware detection source.
