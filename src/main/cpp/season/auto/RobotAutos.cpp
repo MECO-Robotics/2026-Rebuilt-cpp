@@ -22,7 +22,6 @@
 #include <algorithm>
 #include <memory>
 #include <cmath>
-#include <numbers>
 #include <stdexcept>
 using namespace units::literals;
 void season::autonomous::RobotAutos::ConfigureDrive(base::Drive &drive)
@@ -148,13 +147,12 @@ void season::autonomous::RobotAutos::Configure()
             auto shot = season::CalculateShot(p, target, owner_.field_, season::runtime::SeasonPolicy().shot);
             owner_.hood_.SetPosition(shot.hoodRotations);
             owner_.shooter_.SetVelocity(shot.flywheelRps);
-            double error = std::remainder(shot.headingRadians - p.Rotation().Radians().value(), 2 * std::numbers::pi);
-            owner_.drive_.RunVelocity(
-                frc::ChassisSpeeds{
-                    0_mps, 0_mps,
-                    units::radians_per_second_t{std::clamp(season::driveconfig::kAutoAimHeadingGain * error,
-                                                          -season::driveconfig::kAutoAimMaxAngularRate,
-                                                          season::driveconfig::kAutoAimMaxAngularRate)}});
+            if (std::isfinite(shot.headingRadians))
+              owner_.drive_.RunHeading(0, 0, frc::Rotation2d{units::radian_t{shot.headingRadians}},
+                                       season::driveconfig::kAutoAimHeadingGain,
+                                       season::driveconfig::kAutoAimMaxAngularRate);
+            else
+              owner_.drive_.Stop();
           },
           [this]
           {

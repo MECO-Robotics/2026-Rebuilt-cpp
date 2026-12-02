@@ -55,6 +55,13 @@ configurations.configureEach {
     }
 }
 
+// Development builds can opt into the shared mechanism gain transaction endpoints.
+if (findProperty('liveTuning') == 'true') {
+    nativeUtils.platformConfigs.all {
+        cppCompiler.args.add(name.startsWith('windows') ? '/DMECO_LIVE_TUNING' : '-DMECO_LIVE_TUNING')
+    }
+}
+
 // Define my targets (RoboRIO) and artifacts (deployable files)
 // This is added by GradleRIO's backing project DeployUtils.
 deploy {

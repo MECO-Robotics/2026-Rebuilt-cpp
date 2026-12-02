@@ -123,6 +123,16 @@ RobotContainer::RobotContainer()
   bottom_.UseExternalScheduling();
   top_.UseExternalScheduling();
   shooter_.UseExternalScheduling();
+#ifdef MECO_LIVE_TUNING
+  for (auto* mechanism : std::array<base::Mechanism*, 7>{&rack_, &hood_, &intake_, &conveyor_, &bottom_, &top_, &shooter_})
+    mechanismTuners_.push_back(std::make_unique<base::MechanismTuning>(*mechanism));
+#endif
+  drive_.SetPoseResetCallback([this](const frc::Pose2d& pose)
+  {
+    lastAcceptedVision_ = -1e9;
+    if (vision_->Inputs(1).tracking)
+      vision_->AlignToField(1, pose);
+  });
   // Install the pathfinder before constructing commands that use it.
   season::autonomous::RobotAutos::ConfigureDrive(drive_);
   runtime_->Initialize();
@@ -159,7 +169,7 @@ RobotContainer::RobotContainer()
       checks_, drive_, rack_, hood_, shooter_,
       {{"intake", &intake_}, {"conveyor", &conveyor_}, {"bottom-indexer", &bottom_}, {"top-indexer", &top_}},
       [this]
-      { return vision_->Inputs().connected; });
+      { return vision_->Inputs().connected || vision_->Inputs(1).connected; });
   runtime_->FinishSetup();
 }
 

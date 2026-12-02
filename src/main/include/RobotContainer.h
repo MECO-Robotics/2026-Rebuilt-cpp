@@ -1,6 +1,7 @@
 #pragma once
 #include "base/Drive.h"
 #include "base/Mechanism.h"
+#include "base/MechanismTuning.h"
 #include "base/Vision.h"
 #include "season/mechanisms/Mechanisms.h"
 #include "season/RobotControlConfig.h"
@@ -54,6 +55,7 @@ private:
   base::Drive drive_;
   base::PositionJoint rack_, hood_;
   base::Flywheel intake_, conveyor_, bottom_, top_, shooter_;
+  std::vector<std::unique_ptr<base::MechanismTuning>> mechanismTuners_;
   frc::AprilTagFieldLayout layout_;
   season::FieldGeometry field_;
   frc::Rotation2d driverHeadingOffset_{};

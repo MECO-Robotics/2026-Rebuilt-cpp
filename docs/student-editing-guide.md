@@ -76,6 +76,8 @@ The hub calibration arrays in [Shooting.h](../src/main/include/season/shooting/S
 
 Record the measurement conditions and units with the team's calibration notes. Build, exercise the relevant shot in simulation, and have the team verify the physical shot and limits before relying on it in a match.
 
+For a development build with mechanism gain tuning, add `-PliveTuning=true` to the Gradle command. MecoBase accepts gain transactions on `/Tuning/<mechanism name>/Request` while the robot is disabled and the mechanism has no command owner. Read `/Tuning/<mechanism name>/Status` for the result. The default build leaves these endpoints off.
+
 The simulated HUB shot uses a ballistic speed rather than the physical shot table; see [simulation limits](autodrive-simulation.md#limits-and-troubleshooting). The driver HUB preset can also use `TunableNumbers/ShooterCalibration` values when calibration is enabled at command start; check that mode when a preset does not match its source default.
 
 ## Run the pit check
