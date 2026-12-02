@@ -2,6 +2,9 @@
 #include "season/mechanisms/Mechanisms.h"
 #include "season/runtime/SeasonPolicy.h"
 #include "season/runtime/MatchContext.h"
+#ifdef MECO_LIVE_TUNING
+#include <base/LoggedTunableNumber.h>
+#endif
 #include <base/ReplaySettings.h>
 #include <base/TelemetryPublishers.h>
 #include <frc2/command/Commands.h>
@@ -135,8 +138,19 @@ namespace season
         .AlongWith(m.conveyor.VoltageCommand([] { return mechanismconfig::kStowConveyorVolts; }));
   }
   // Clamp preset targets before latching them into the mechanisms.
-  frc2::CommandPtr ShooterPreset(Mechanisms m, double hood, double rps)
+  frc2::CommandPtr ShooterPreset(Mechanisms m, double hood, double rps, std::string name)
   {
+#ifdef MECO_LIVE_TUNING
+    if (!name.empty())
+    {
+      auto angle = std::make_shared<base::LoggedTunableNumber>("Shooter/" + name + "HoodRotations", hood, true);
+      auto speed = std::make_shared<base::LoggedTunableNumber>("Shooter/" + name + "FlywheelRps", rps, true);
+      return frc2::cmd::RunOnce([m, angle, speed] {
+        m.hood.SetLatchedPosition([angle] { return ClampCalibrationHood(angle->Get()); });
+        m.shooter.SetLatchedVelocity([speed] { return ClampCalibrationFlywheel(speed->Get()); });
+      }, {&m.hood, &m.shooter});
+    }
+#endif
     return frc2::cmd::RunOnce(
         [m, hood, rps]
         {
@@ -144,6 +158,21 @@ namespace season
           m.shooter.SetVelocity(ClampCalibrationFlywheel(rps));
         },
         {&m.hood, &m.shooter});
+  }
+  frc2::CommandPtr RackPreset(base::PositionJoint &rack, bool deployed)
+  {
+    const auto position = deployed ? mechanismconfig::kRackDeploy : mechanismconfig::kRackStow;
+#ifdef MECO_LIVE_TUNING
+    auto target = std::make_shared<base::LoggedTunableNumber>(
+        deployed ? "Intake/DeployMeters" : "Intake/HomeMeters", position, true);
+    return frc2::cmd::RunOnce([&rack, target] {
+      rack.SetLatchedPosition([target] {
+        return std::clamp(target->Get(), hardware::kRackGains.minimum, hardware::kRackGains.maximum);
+      });
+    }, {&rack});
+#else
+    return frc2::cmd::RunOnce([&rack, position] { rack.SetPosition(position); }, {&rack});
+#endif
   }
   // Sample calibration mode at command start.
   frc2::CommandPtr DriverHubPreset(Mechanisms m)

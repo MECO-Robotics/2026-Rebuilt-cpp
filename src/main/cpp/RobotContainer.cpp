@@ -246,12 +246,8 @@ void RobotContainer::ConfigureBindings()
   (copilot_.POVDown() && teleopEnabled)
       .WhileTrue(season::Stow(m));
   // Copilot left/right latches the rack position.
-  (copilot_.POVLeft() &&
-   teleopEnabled).OnTrue(frc2::cmd::RunOnce([this]
-                                { rack_.SetPosition(season::mechanismconfig::kRackDeploy); }, {&rack_}));
-  (copilot_.POVRight() &&
-   teleopEnabled).OnTrue(frc2::cmd::RunOnce([this]
-                                { rack_.SetPosition(season::mechanismconfig::kRackStow); }, {&rack_}));
+  (copilot_.POVLeft() && teleopEnabled).OnTrue(season::RackPreset(rack_, true));
+  (copilot_.POVRight() && teleopEnabled).OnTrue(season::RackPreset(rack_, false));
   // A assists aiming while retaining driver translation.
   (controller_.A() && teleopEnabled)
       .WhileTrue(frc2::cmd::RunEnd([this]
@@ -269,11 +265,11 @@ void RobotContainer::ConfigureBindings()
   (copilot_.X() && teleopEnabled)
       .OnTrue(season::DriverHubPreset(m));
   (controller_.Y() && teleopEnabled)
-      .OnTrue(season::ShooterPreset(m, season::shotconfig::kFerryHood, season::shotconfig::kFerryRps));
+      .OnTrue(season::ShooterPreset(m, season::shotconfig::kFerryHood, season::shotconfig::kFerryRps, "Ferry"));
   (copilot_.Y() && teleopEnabled)
-      .OnTrue(season::ShooterPreset(m, season::shotconfig::kFerryHood, season::shotconfig::kFerryRps));
+      .OnTrue(season::ShooterPreset(m, season::shotconfig::kFerryHood, season::shotconfig::kFerryRps, "Ferry"));
   (copilot_.A() && teleopEnabled)
-      .OnTrue(season::ShooterPreset(m, season::shotconfig::kTrenchHood, season::shotconfig::kTrenchRps));
+      .OnTrue(season::ShooterPreset(m, season::shotconfig::kTrenchHood, season::shotconfig::kTrenchRps, "Trench"));
   (controller_.B() && teleopEnabled)
       .OnTrue(season::ShooterIdle(m));
   (copilot_.B() && teleopEnabled)

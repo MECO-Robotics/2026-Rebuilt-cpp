@@ -5,6 +5,7 @@
 #include "season/shooting/Shooting.h"
 #include "base/Drive.h"
 #include <functional>
+#include <string>
 #include "base/SystemCheck.h"
 #include <utility>
 #include <units/voltage.h>
@@ -33,7 +34,8 @@ namespace season
   frc2::CommandPtr Deploy(Mechanisms m);
   frc2::CommandPtr Stow(Mechanisms m);
   // One-shot presets intentionally retain mechanism control after command ends.
-  frc2::CommandPtr ShooterPreset(Mechanisms m, double hoodRotations, double flywheelRps);
+  frc2::CommandPtr ShooterPreset(Mechanisms m, double hoodRotations, double flywheelRps, std::string name = {});
+  frc2::CommandPtr RackPreset(base::PositionJoint &rack, bool deployed);
   frc2::CommandPtr ShooterIdle(Mechanisms m);
   frc2::CommandPtr DriverHubPreset(Mechanisms m);
   frc2::CommandPtr AgitateAndFeed(Mechanisms m, std::function<void(double)> rumble = [](double) {});

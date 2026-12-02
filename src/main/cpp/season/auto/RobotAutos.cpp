@@ -77,14 +77,8 @@ void season::autonomous::RobotAutos::Configure()
 {
   auto m = owner_.Mechanisms();
   // PathPlanner markers reuse commands with explicit mechanism requirements.
-  pathplanner::NamedCommands::registerCommand(
-      "DeployIntake", frc2::cmd::RunOnce(
-                          [this] { owner_.rack_.SetPosition(season::mechanismconfig::kRackDeploy); },
-                          {&owner_.rack_}));
-  pathplanner::NamedCommands::registerCommand(
-      "StowIntake", frc2::cmd::RunOnce(
-                        [this] { owner_.rack_.SetPosition(season::mechanismconfig::kRackStow); },
-                        {&owner_.rack_}));
+  pathplanner::NamedCommands::registerCommand("DeployIntake", season::RackPreset(owner_.rack_, true));
+  pathplanner::NamedCommands::registerCommand("StowIntake", season::RackPreset(owner_.rack_, false));
   // Legacy name used by deployed autos; this is a coordinated shot, not just rollers.
   pathplanner::NamedCommands::registerCommand("FeedRollers", HubShot(false));
   pathplanner::NamedCommands::registerCommand("CoordinatedHubShot", HubShot(false));
@@ -135,7 +129,7 @@ void season::autonomous::RobotAutos::Configure()
   pathplanner::NamedCommands::registerCommand(
       "AutoSpinUp", calculatedSpinUp().WithTimeout(units::second_t{config::kAutoSpinUpTimeoutSeconds}));
   pathplanner::NamedCommands::registerCommand(
-      "Fender", season::ShooterPreset(m, season::shotconfig::kHubHood, season::shotconfig::kHubRps));
+      "Fender", season::ShooterPreset(m, season::shotconfig::kHubHood, season::shotconfig::kHubRps, "Fender"));
   // AutoAim owns the drivetrain while it rotates toward the selected target.
   pathplanner::NamedCommands::registerCommand(
       "AutoAim",
