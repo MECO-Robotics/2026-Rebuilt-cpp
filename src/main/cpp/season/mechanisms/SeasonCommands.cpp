@@ -18,6 +18,21 @@ namespace season
 {
   namespace
   {
+#ifdef MECO_LIVE_TUNING
+    std::function<double()> PresetTarget(std::string key, double initial, double minimum, double maximum)
+    {
+      auto number = std::make_shared<base::LoggedTunableNumber>(std::move(key), initial, true);
+      return [number, minimum, maximum] {
+        const double requested = number->Get();
+        const double effective = std::clamp(requested, minimum, maximum);
+        if (number->LastInputValid())
+          number->ReportEffective(effective, effective == requested ? "applied" : "clamped");
+        else
+          number->ReportEffective(effective, number->LastInputError());
+        return effective;
+      };
+    }
+#endif
     double Now() { return frc::Timer::GetFPGATimestamp().value(); }
     // Each motor command owns its mechanism and stops it when the group ends.
     frc2::CommandPtr FeedVoltageCommands(Mechanisms m, std::function<bool()> feeding)
@@ -143,11 +158,11 @@ namespace season
 #ifdef MECO_LIVE_TUNING
     if (!name.empty())
     {
-      auto angle = std::make_shared<base::LoggedTunableNumber>("Shooter/" + name + "HoodRotations", hood, true);
-      auto speed = std::make_shared<base::LoggedTunableNumber>("Shooter/" + name + "FlywheelRps", rps, true);
+      auto angle = PresetTarget("Shooter/" + name + "HoodRotations", hood, kHoodMin, kHoodMax);
+      auto speed = PresetTarget("Shooter/" + name + "FlywheelRps", rps, 0, kMaxCalibrationFlywheelRps);
       return frc2::cmd::RunOnce([m, angle, speed] {
-        m.hood.SetLatchedPosition([angle] { return ClampCalibrationHood(angle->Get()); });
-        m.shooter.SetLatchedVelocity([speed] { return ClampCalibrationFlywheel(speed->Get()); });
+        m.hood.SetLatchedPosition(angle);
+        m.shooter.SetLatchedVelocity(speed);
       }, {&m.hood, &m.shooter});
     }
 #endif
@@ -163,13 +178,9 @@ namespace season
   {
     const auto position = deployed ? mechanismconfig::kRackDeploy : mechanismconfig::kRackStow;
 #ifdef MECO_LIVE_TUNING
-    auto target = std::make_shared<base::LoggedTunableNumber>(
-        deployed ? "Intake/DeployMeters" : "Intake/HomeMeters", position, true);
-    return frc2::cmd::RunOnce([&rack, target] {
-      rack.SetLatchedPosition([target] {
-        return std::clamp(target->Get(), hardware::kRackGains.minimum, hardware::kRackGains.maximum);
-      });
-    }, {&rack});
+    auto target = PresetTarget(deployed ? "Intake/DeployMeters" : "Intake/HomeMeters", position,
+                               hardware::kRackGains.minimum, hardware::kRackGains.maximum);
+    return frc2::cmd::RunOnce([&rack, target] { rack.SetLatchedPosition(target); }, {&rack});
 #else
     return frc2::cmd::RunOnce([&rack, position] { rack.SetPosition(position); }, {&rack});
 #endif

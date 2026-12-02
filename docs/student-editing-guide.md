@@ -78,7 +78,7 @@ Record the measurement conditions and units with the team's calibration notes. B
 
 For a development build with mechanism gain tuning, add `-PliveTuning=true` to the Gradle command. MecoBase accepts gain transactions on `/Tuning/<mechanism name>/Request` while the robot is disabled and the mechanism has no command owner. Read `/Tuning/<mechanism name>/Status` for the result. The default build leaves these endpoints off.
 
-In a live-tuning build, the copilot rack presets and the DeployIntake and StowIntake markers read `/TunableNumbers/Intake/DeployMeters` and `HomeMeters`. The Ferry, Trench, and Fender shooter presets read `/TunableNumbers/Shooter/<preset>HoodRotations` and `<preset>FlywheelRps`. Editing an active preset updates the held target within the season limits. A replacement request or a stop ends that preset.
+In a live-tuning build, the copilot rack presets and the DeployIntake and StowIntake markers read `/TunableNumbers/Intake/DeployMeters` and `HomeMeters`. The Ferry, Trench, and Fender shooter presets read `/TunableNumbers/Shooter/<preset>HoodRotations` and `<preset>FlywheelRps`. Editing an active preset updates the held target within the season limits. Read the entry’s `Effective` and `Status` topics to see the applied value and any clamp or input error. A replacement request or a stop ends that preset.
 
 The simulated HUB shot uses a ballistic speed rather than the physical shot table; see [simulation limits](autodrive-simulation.md#limits-and-troubleshooting). The driver HUB preset can also use `TunableNumbers/ShooterCalibration` values when calibration is enabled at command start; check that mode when a preset does not match its source default.
 
